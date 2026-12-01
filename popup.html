@@ -21,20 +21,47 @@
     </section>
     <label id="sourceLabel" for="source">متنی که اشتباهی تایپ شده</label>
     <textarea id="source" placeholder="مثلاً sghl o,fd?" spellcheck="false"></textarea>
-    <div class="actions"><button id="convert" class="primary">✦ <span id="convertText">تبدیل متن</span></button><button id="swap" class="secondary" title="تبدیل در جهت برعکس" aria-label="تبدیل در جهت برعکس">⇄</button></div>
+    <div class="actions"><button id="convert" class="primary">✦ <span id="convertText">تبدیل متن</span></button><button id="swap" class="secondary" type="button" title="تبدیل در جهت برعکس" aria-label="تبدیل در جهت برعکس">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M7 7h14m0 0-4-4m4 4-4 4"/>
+            <path d="M17 17H3m0 0 4 4m-4-4 4-4"/>
+          </svg>
+        </button></div>
     <label id="resultLabel" for="result">نتیجه</label>
     <div class="result-wrap"><textarea id="result" readonly placeholder="نتیجه اینجا نمایش داده می‌شود"></textarea><button id="copy" class="copy" title="کپی نتیجه">کپی</button></div>
     <div id="notice" class="notice" aria-live="polite"></div>
+    <section class="layout-setting">
+      <div class="setting-copy">
+        <strong id="persianLayoutTitle">چیدمان صفحه‌کلید فارسی</strong>
+        <small id="persianLayoutDescription">چیدمانی را انتخاب کن که در ویندوز یا سیستم خودت استفاده می‌کنی.</small>
+      </div>
+      <select id="persianLayout" aria-labelledby="persianLayoutTitle">
+        <option value="legacy">فارسی معمولی ویندوز (قدیمی)</option>
+        <option value="standard">فارسی استاندارد (ISIRI 9147)</option>
+        <option value="auto">تشخیص هوشمند بین هر دو</option>
+      </select>
+    </section>
     <section class="settings">
       <div class="setting-copy"><strong id="suggestionsTitle">پیشنهاد هنگام تایپ</strong><small id="suggestionsDescription">در همان صفحه، پیشنهاد اصلاح را کنار فیلد نشان بده.</small></div>
       <label class="switch"><input type="checkbox" id="suggestions" aria-labelledby="suggestionsTitle" checked><span></span></label>
     </section>
-    <section class="settings settings-last">
+    <section class="settings">
       <div class="setting-copy"><strong id="smartModeTitle">تشخیص دقیق‌تر</strong><small id="smartModeDescription">پیشنهاد خودکار برای عبارت‌های آشنای فارسی و انگلیسی؛ مزاحمت کمتر.</small></div>
       <label class="switch"><input type="checkbox" id="smartMode" aria-labelledby="smartModeTitle" checked><span></span></label>
     </section>
-    <footer><span id="privacyText">🔒 پردازش متن به‌صورت محلی</span><span id="shortcut" class="shortcut">Alt + Shift + F</span></footer>
+    <section class="settings" id="siteSettings" hidden>
+      <div class="setting-copy"><strong id="siteSettingsTitle">فعال‌بودن در این وب‌سایت</strong><small id="siteSettingsDescription">پیشنهادهای KeyFix AI را فقط برای این وب‌سایت روشن یا خاموش کن.</small><small id="siteHost" class="site-host"></small></div>
+      <label class="switch"><input type="checkbox" id="siteEnabled" aria-labelledby="siteSettingsTitle"><span></span></label>
+    </section>
+    <section class="settings settings-last shortcut-settings">
+      <div class="setting-copy"><strong id="shortcutSettingsTitle">میانبر تبدیل متن</strong><small id="shortcutSettingsDescription">میانبر فعلی را ببین یا از تنظیمات مرورگر تغییر بده.</small>
+        <span id="shortcut" class="shortcut">Ctrl + Shift + Y</span>
+      </div>
+      <button id="manageShortcut" class="shortcut-manage" type="button" disabled>تغییر میانبر</button>
+    </section>
+    <footer><span id="privacyText">🔒 پردازش متن به‌صورت محلی</span></footer>
     <div id="refreshHint" class="footnote">برای فعال‌شدن در تب‌های باز، صفحه را یک‌بار تازه‌سازی کن.</div>
+    <div class="about-link-row"><a id="aboutLink" href="about.html" target="_blank" rel="noopener noreferrer">درباره KeyFix AI و سازنده</a></div>
   </main>
   <script src="keyboard.js"></script>
   <script src="language.js"></script>

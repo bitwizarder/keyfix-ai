@@ -1,0 +1,239 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #eef2ff;
+  background: #090e1c;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700 800;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 12% 0%, #20295a 0, transparent 42%),
+    radial-gradient(ellipse at 100% 40%, #17264a 0, transparent 38%),
+    #090e1c;
+}
+button, a { font: inherit; }
+a { color: inherit; }
+.page-shell {
+  width: min(100% - 36px, 760px);
+  margin: 0 auto;
+  padding: 30px 0 24px;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  direction: ltr;
+}
+.brand img { border-radius: 13px; box-shadow: 0 8px 25px #6154ff35; }
+.brand span { display: grid; gap: 3px; }
+.brand strong { font-size: 16px; letter-spacing: .1px; }
+.brand strong b { color: #a99aff; }
+.brand small { color: #94a0bd; font-size: 11px; }
+.language-button {
+  border: 1px solid #364263;
+  border-radius: 9px;
+  color: #d9d5ff;
+  background: #171f35;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.language-button:hover { background: #222b48; }
+:focus-visible { outline: 2px solid #a99cff; outline-offset: 3px; }
+.intro-card, .developer-card, .privacy-card {
+  border: 1px solid #2a3556;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #171d36 0%, #11182b 72%);
+  box-shadow: 0 18px 55px #00000022;
+}
+.intro-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 42px);
+  margin-bottom: 16px;
+}
+.intro-card::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  width: 230px;
+  height: 230px;
+  top: -135px;
+  inset-inline-end: -55px;
+  border-radius: 50%;
+  background: #7562ff33;
+  filter: blur(36px);
+}
+.eyebrow, .section-kicker {
+  color: #a99aff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+html[lang="fa"] .eyebrow, html[lang="fa"] .section-kicker { letter-spacing: 0; }
+h1 {
+  max-width: 620px;
+  margin: 13px 0 11px;
+  font-size: clamp(26px, 5vw, 39px);
+  line-height: 1.25;
+  letter-spacing: -.8px;
+}
+html[lang="fa"] body { font-family: "Vazirmatn", Tahoma, sans-serif; }
+html[lang="fa"] h1 { line-height: 1.65; letter-spacing: 0; }
+.intro-card p {
+  max-width: 610px;
+  margin: 0;
+  color: #aeb9d4;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.version-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 23px;
+  border: 1px solid #384466;
+  border-radius: 30px;
+  padding: 6px 11px;
+  color: #aeb9d4;
+  background: #11192d;
+  font-size: 11px;
+}
+.version-chip strong { color: #e5e7ff; font-variant-numeric: tabular-nums; }
+.developer-card { padding: clamp(22px, 4vw, 30px); margin-bottom: 16px; }
+.developer-main {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 17px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border: 1px solid #8272ff75;
+  border-radius: 17px;
+  background: linear-gradient(140deg, #6e5cf0, #344db6);
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  direction: ltr;
+}
+.developer-copy h2, .privacy-copy h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.developer-copy .role { margin-top: 4px; color: #a99aff; font-size: 12px; }
+.developer-bio {
+  max-width: 600px;
+  margin: 18px 0 20px;
+  color: #aeb9d4;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.link-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.button:active { transform: translateY(1px); }
+.button svg { width: 17px; height: 17px; fill: currentColor; }
+.button-primary { color: white; background: #6255df; box-shadow: 0 6px 18px #5c63f32b; }
+.button-primary:hover { background: #7468f0; }
+.button-secondary { color: #dbe3ff; background: #1b2540; border-color: #3c496d; }
+.button-secondary:hover { background: #263453; border-color: #56658e; }
+.privacy-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(20px, 4vw, 27px);
+  background: #101c2b;
+  border-color: #294b4a;
+}
+.privacy-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  color: #85e4c2;
+  background: #163b38;
+}
+.privacy-icon svg { width: 24px; height: 24px; fill: currentColor; }
+.privacy-copy h2 { font-size: 15px; }
+.privacy-copy ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-inline-start: 18px;
+  color: #a8b8c8;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.privacy-copy li::marker { color: #75d7b7; }
+.page-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding-top: 22px;
+  color: #74819e;
+  font-size: 11px;
+}
+.footer-dot { color: #536080; }
+html[dir="rtl"] .button svg { order: 2; }
+@media (max-width: 480px) {
+  .page-shell { width: min(100% - 24px, 760px); padding-top: 18px; }
+  .page-header { margin-bottom: 17px; }
+  .intro-card, .developer-card, .privacy-card { border-radius: 16px; }
+  .privacy-card { gap: 12px; }
+  .link-row { flex-direction: column; }
+  .button { width: 100%; }
+}

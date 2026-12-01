@@ -1,20 +1,59 @@
 (() => {
-  const enToFa = {
-    q: 'ض', w: 'ص', e: 'ث', r: 'ق', t: 'ف', y: 'غ', u: 'ع', i: 'ه', o: 'خ', p: 'ح', '[': 'ج', ']': 'چ',
+  // KeyFix maps the characters produced by an English (US) keyboard to the
+  // characters produced by the same physical keys under a Persian layout.
+  // Windows exposes two materially different Persian layouts: legacy Persian
+  // (KBDFA) and Persian Standard (KBDFAR / ISIRI 9147).
+  const commonBase = {
+    q: 'ض', w: 'ص', e: 'ث', r: 'ق', t: 'ف', y: 'غ', u: 'ع', i: 'ه', o: 'خ', p: 'ح',
+    '[': 'ج', ']': 'چ',
     a: 'ش', s: 'س', d: 'ی', f: 'ب', g: 'ل', h: 'ا', j: 'ت', k: 'ن', l: 'م', ';': 'ک', "'": 'گ',
-    z: 'ظ', x: 'ط', c: 'ز', v: 'ر', b: 'ذ', n: 'د', m: 'ئ', ',': 'و', '.': '.', '/': '/', '?': '؟', ' ': ' '
+    z: 'ظ', x: 'ط', c: 'ز', v: 'ر', b: 'ذ', n: 'د', ',': 'و', '.': '.', '/': '/', ' ': ' '
   };
-  Object.assign(enToFa, {
-    Q: 'ْ', W: 'ٌ', E: 'ٍ', R: 'ً', T: 'ُ', Y: 'ِ', U: 'َ', I: 'ّ', O: ']', P: '[',
-    A: 'ؤ', S: 'ئ', D: 'ي', F: 'إ', G: 'أ', H: 'آ', J: 'ة', K: '»', L: '«', Z: 'ٰ',
-    X: 'ٓ', C: 'ژ', V: '‌', B: '‌', N: 'ء', M: 'ء', '<': '،', '>': '.', '|': '؛'
-  });
 
-  const faToEn = Object.create(null);
-  for (const [key, value] of Object.entries(enToFa)) {
-    if (faToEn[value] === undefined) faToEn[value] = key.toLowerCase();
+  // Windows' older Persian layout (Persian, KBDFA). It is still the primary
+  // Persian input profile in Windows for fa-IR on many installations.
+  const legacyMap = {
+    ...commonBase,
+    m: 'ئ',
+    '\\': 'پ',
+    Q: 'ً', W: 'ٌ', E: 'ٍ', R: 'ریال', T: '،', Y: '؛', U: ',', I: ']', O: '[', P: '\\',
+    '{': '}', '}': '{',
+    A: 'َ', S: 'ُ', D: 'ِ', F: 'ّ', G: 'ۀ', H: 'آ', J: 'ـ', K: '«', L: '»',
+    ':': ':', '"': '"', '|': '|',
+    Z: 'ك', X: 'ط', C: 'ژ', V: 'ؤ', B: 'إ', N: 'أ', M: 'ء',
+    '<': '<', '>': '>', '?': '؟'
+  };
+
+  // Windows Persian Standard layout (KBDFAR / ISIRI 9147).
+  const standardMap = {
+    ...commonBase,
+    m: 'پ',
+    '\\': '\\',
+    Q: 'ْ', W: 'ٌ', E: 'ٍ', R: 'ً', T: 'ُ', Y: 'ِ', U: 'َ', I: 'ّ', O: ']', P: '[',
+    '{': '}', '}': '{',
+    A: 'ؤ', S: 'ئ', D: 'ي', F: 'إ', G: 'أ', H: 'آ', J: 'ة', K: '»', L: '«',
+    ':': ':', '"': '؛', '|': '|',
+    Z: 'ك', X: 'ط', C: 'ژ', V: 'ٰ', B: '‌', N: 'ٔ', M: 'ء',
+    '&': '،', '<': '>', '>': '<', '?': '؟',
+    '1': '۱', '2': '۲', '3': '۳', '4': '۴', '5': '۵',
+    '6': '۶', '7': '۷', '8': '۸', '9': '۹', '0': '۰',
+    '@': '٬', '#': '٫', '$': 'ریال', '^': '×', '*': '*',
+    '(': ')', ')': '(', '_': 'ـ'
+  };
+
+  const layoutMaps = Object.freeze({ legacy: legacyMap, standard: standardMap });
+
+  function reverseMap(map) {
+    const reverse = Object.create(null);
+    for (const [key, value] of Object.entries(map)) {
+      if (reverse[value] === undefined) reverse[value] = key;
+    }
+    return reverse;
   }
-  Object.assign(faToEn, { '؟': '?', '،': ',', '؛': ';', '‌': '' });
+  const reverseMaps = Object.freeze({
+    legacy: reverseMap(legacyMap),
+    standard: reverseMap(standardMap)
+  });
 
   const persianWords = new Set((
     'سلام خوبی خوب چطوری چطور چطوره چرا چی چه من تو شما ما این اون آن آره نه بله باشه ' +
@@ -92,15 +131,78 @@
       .toLowerCase();
   }
 
-  function convert(text, direction) {
+  function normalizeLayout(layout) {
+    return layout === 'standard' || layout === 'auto' ? layout : 'legacy';
+  }
+
+  function convertWithMap(text, direction, layout) {
     let source = String(text);
-    if (direction === 'fa') {
-      source = source.replace(/([A-Za-z]{2,})\s+T(?=\s+[A-Za-z]{2,})/g, '$1،');
-    }
-    const map = direction === 'fa' ? enToFa : faToEn;
+    const map = direction === 'fa' ? layoutMaps[layout] : reverseMaps[layout];
+    // A literal comma followed by a word boundary is punctuation. Between
+    // letters it remains the physical comma key, which yields Persian 'و'.
+    if (direction === 'fa') source = source.replace(/,(?=\s|$)/g, '،');
+    else source = source.replace(/،(?=\s|$)/g, ',');
     return [...source].map(character => map[character] ?? character).join('')
       .replace(/[ \t\u00a0]+([،؛؟,.!])/g, '$1')
       .replace(/([،؛؟!?])(?=\S)/g, '$1 ');
+  }
+
+  function scoreCandidate(text, dictionary, wordExpression) {
+    const words = String(text).match(wordExpression) || [];
+    if (!words.length) return 0;
+    let score = 0;
+    for (const word of words) {
+      const normalized = normalizeWord(word);
+      if (dictionary.has(normalized)) score += 4;
+      else {
+        for (const knownWord of dictionary) {
+          if (isOneEditApart(normalized, knownWord)) {
+            score += 1;
+            break;
+          }
+        }
+      }
+    }
+    return score;
+  }
+
+  function scorePersianCandidate(text) {
+    return scoreCandidate(
+      text,
+      persianWords,
+      /[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC\u06C0]+/g
+    );
+  }
+
+  function scoreEnglishCandidate(text) {
+    return scoreCandidate(text, englishWords, /[A-Za-z]+/g);
+  }
+
+  function choosePersianLayout(text) {
+    const legacyText = convertWithMap(text, 'fa', 'legacy');
+    const standardText = convertWithMap(text, 'fa', 'standard');
+    const legacyScore = scorePersianCandidate(legacyText);
+    const standardScore = scorePersianCandidate(standardText);
+    // On a tie, prefer Windows' legacy Persian layout because it is the
+    // default fa-IR input profile on many Windows installations.
+    return standardScore > legacyScore ? 'standard' : 'legacy';
+  }
+
+  function chooseLayout(text, direction) {
+    if (direction === 'fa') return choosePersianLayout(text);
+    const legacyText = convertWithMap(text, 'en', 'legacy');
+    const standardText = convertWithMap(text, 'en', 'standard');
+    return scoreEnglishCandidate(standardText) > scoreEnglishCandidate(legacyText)
+      ? 'standard'
+      : 'legacy';
+  }
+
+  function convert(text, direction, layout = 'legacy') {
+    const selectedLayout = normalizeLayout(layout);
+    if (selectedLayout === 'auto') {
+      return convertWithMap(text, direction, chooseLayout(text, direction));
+    }
+    return convertWithMap(text, direction, selectedLayout);
   }
 
   function guessDirection(text) {
@@ -167,7 +269,7 @@
     return { text: corrected, knownCount, changed };
   }
 
-  function analyzeAt(text, caret, smartMode = true) {
+  function analyzeAt(text, caret, smartMode = true, layout = 'legacy') {
     const source = String(text);
     const offset = Math.max(0, Math.min(source.length, Number(caret) || 0));
     const tokens = [];
@@ -216,7 +318,7 @@
     if (letterCount < 3) return null;
 
     const direction = script === 'latin' ? 'fa' : 'en';
-    const mapped = convert(original, direction);
+    const mapped = convert(original, direction, layout);
     if (mapped === original) return null;
     const dictionary = direction === 'fa' ? persianWords : englishWords;
     const correction = correctKnownTypos(mapped, dictionary);
@@ -240,7 +342,7 @@
     };
   }
 
-  const api = Object.freeze({ convert, guessDirection, analyzeAt });
+  const api = Object.freeze({ convert, guessDirection, analyzeAt, choosePersianLayout, chooseLayout, normalizeLayout });
   globalThis.KeyFixKeyboard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

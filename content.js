@@ -8,24 +8,50 @@
   if (!locale) throw new Error('KeyFix language translations did not load.');
 
   let enabled = true;
+  let suggestionsEnabled = true;
+  let siteEnabled = true;
+  let lastEditableTarget = null;
+  let lastContextMenuTarget = null;
   let smartMode = true;
+  let persianLayout = 'legacy';
   let language = locale.getDefaultLanguage();
   let timer = null;
   let bubble = null;
   let dismissedSignature = '';
 
-  chrome.storage.sync.get({ suggestions: true, smartMode: true, language: null }, data => {
-    enabled = data.suggestions;
+  chrome.storage.sync.get({ suggestions: true, smartMode: true, language: null, persianLayout: 'legacy' }, data => {
+    suggestionsEnabled = data.suggestions;
+    enabled = suggestionsEnabled && siteEnabled;
     smartMode = data.smartMode;
+    persianLayout = keyboard.normalizeLayout(data.persianLayout);
     language = locale.resolveLanguage(data.language);
   });
+  chrome.storage.local.get({ disabledSites: [] }, data => {
+    const disabledSites = Array.isArray(data.disabledSites) ? data.disabledSites : [];
+    siteEnabled = !disabledSites.includes(location.hostname.toLowerCase());
+    enabled = suggestionsEnabled && siteEnabled;
+    if (!enabled) hide();
+  });
+
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.disabledSites) {
+      const disabledSites = Array.isArray(changes.disabledSites.newValue) ? changes.disabledSites.newValue : [];
+      siteEnabled = !disabledSites.includes(location.hostname.toLowerCase());
+      enabled = suggestionsEnabled && siteEnabled;
+      if (!enabled) hide();
+      return;
+    }
     if (area !== 'sync') return;
     if (changes.suggestions) {
-      enabled = changes.suggestions.newValue;
+      suggestionsEnabled = changes.suggestions.newValue;
+      enabled = suggestionsEnabled && siteEnabled;
       if (!enabled) hide();
     }
     if (changes.smartMode) smartMode = changes.smartMode.newValue;
+    if (changes.persianLayout) {
+      persianLayout = keyboard.normalizeLayout(changes.persianLayout.newValue);
+      hide();
+    }
     if (changes.language) {
       language = locale.resolveLanguage(changes.language.newValue);
       hide();
@@ -41,6 +67,81 @@
     return null;
   }
   function isControl(el) { return el.matches(controlSelector); }
+  document.addEventListener('focusin', event => {
+    const editable = getEditable(event.target);
+    if (editable) lastEditableTarget = editable;
+  }, true);
+  document.addEventListener('contextmenu', event => {
+    const editable = getEditable(event.target);
+    lastContextMenuTarget = editable;
+    if (editable) lastEditableTarget = editable;
+  }, true);
+
+  function dispatchReplacementInput(el, text) {
+    let event;
+    try {
+      event = new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: text });
+    } catch (_) {
+      event = new Event('input', { bubbles: true });
+    }
+    el.dispatchEvent(event);
+  }
+
+  // insertText usually participates in the editor's native undo history. If a browser/editor
+  // rejects it, fall back to the standard DOM selection APIs and still emit an input event.
+  function replaceControlRange(el, start, end, replacement) {
+    const previous = el.value || '';
+    const expected = previous.slice(0, start) + replacement + previous.slice(end);
+    el.focus({ preventScroll: true });
+    try {
+      el.setSelectionRange(start, end);
+      let inputSeen = false;
+      const markInput = () => { inputSeen = true; };
+      el.addEventListener('input', markInput, { once: true });
+      document.execCommand('insertText', false, replacement);
+      el.removeEventListener('input', markInput);
+      if (el.value === expected) {
+        if (!inputSeen) dispatchReplacementInput(el, replacement);
+        return true;
+      }
+    } catch (_) {
+      // Fall back below when insertText is unavailable.
+    }
+    el.setRangeText(replacement, start, end, 'end');
+    dispatchReplacementInput(el, replacement);
+    return true;
+  }
+
+  function replaceEditableRange(el, range, replacement) {
+    if (!range || !el.contains(range.commonAncestorContainer) || !range.toString()) return false;
+    el.focus({ preventScroll: true });
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    try {
+      let inputSeen = false;
+      const markInput = () => { inputSeen = true; };
+      el.addEventListener('input', markInput, { once: true });
+      const inserted = document.execCommand('insertText', false, replacement);
+      el.removeEventListener('input', markInput);
+      if (inserted) {
+        if (!inputSeen) dispatchReplacementInput(el, replacement);
+        return true;
+      }
+    } catch (_) {
+      // Fall back below when insertText is unavailable.
+    }
+    range.deleteContents();
+    const textNode = document.createTextNode(replacement);
+    range.insertNode(textNode);
+    const caret = document.createRange();
+    caret.setStartAfter(textNode);
+    caret.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(caret);
+    dispatchReplacementInput(el, replacement);
+    return true;
+  }
   function getTextModel(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
@@ -86,7 +187,7 @@
       const value = el.value || '';
       const caret = typeof el.selectionStart === 'number' ? el.selectionStart : value.length;
       if (typeof el.selectionEnd === 'number' && el.selectionEnd !== caret) return null;
-      const analysis = keyboard.analyzeAt(value, caret, smartMode);
+      const analysis = keyboard.analyzeAt(value, caret, smartMode, persianLayout);
       if (!analysis) return null;
       return { el, kind: 'control', ...analysis, sourceText: value };
     }
@@ -97,7 +198,7 @@
     const model = getTextModel(el);
     const caret = model.offsetOf(caretRange.startContainer, caretRange.startOffset);
     if (caret === null) return null;
-    const analysis = keyboard.analyzeAt(model.text, caret, smartMode);
+    const analysis = keyboard.analyzeAt(model.text, caret, smartMode, persianLayout);
     if (!analysis) return null;
     const start = model.pointAt(analysis.start, 'right');
     const end = model.pointAt(analysis.end, 'left');
@@ -120,24 +221,13 @@
     if (candidate.kind === 'control') {
       const current = el.value || '';
       if (current.slice(candidate.start, candidate.end) !== candidate.original) { hide(); return; }
-      el.focus({ preventScroll: true });
-      el.setRangeText(candidate.replacement, candidate.start, candidate.end, 'preserve');
-      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: candidate.replacement }));
+      replaceControlRange(el, candidate.start, candidate.end, candidate.replacement);
       hide();
       return;
     }
     const range = candidate.range;
     if (!range || range.toString() !== candidate.original) { hide(); return; }
-    el.focus({ preventScroll: true });
-    const selection = window.getSelection();
-    selection.removeAllRanges(); selection.addRange(range);
-    range.deleteContents();
-    const textNode = document.createTextNode(candidate.replacement);
-    range.insertNode(textNode);
-    const caret = document.createRange();
-    caret.setStartAfter(textNode); caret.collapse(true);
-    selection.removeAllRanges(); selection.addRange(caret);
-    el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: candidate.replacement }));
+    replaceEditableRange(el, range, candidate.replacement);
     hide();
   }
   function createBubble(candidate, signature) {
@@ -194,39 +284,56 @@
   document.addEventListener('scroll', hide, true);
   window.addEventListener('resize', hide);
 
-  function convertSelectionOrWord() {
-    const el = getEditable(document.activeElement);
-    if (el && isControl(el)) {
-      const value = el.value || '';
-      let start = el.selectionStart ?? 0, end = el.selectionEnd ?? 0;
+  function convertSelectionOrWord(requireSelection = false, contextTarget = null) {
+    if (!siteEnabled) return;
+    const selection = window.getSelection();
+    if (requireSelection && (!contextTarget || !contextTarget.isConnected)) return;
+    const active = contextTarget || getEditable(document.activeElement) ||
+      getEditable(selection?.anchorNode?.parentElement) ||
+      (lastEditableTarget?.isConnected ? lastEditableTarget : null);
+
+    if (!active) return;
+
+    if (isControl(active)) {
+      const value = active.value || '';
+      let start = typeof active.selectionStart === 'number' ? active.selectionStart : 0;
+      let end = typeof active.selectionEnd === 'number' ? active.selectionEnd : start;
       if (start === end) {
-        const candidate = getCandidate(el);
+        if (requireSelection) return;
+        const candidate = getCandidate(active);
         if (!candidate) return;
-        start = candidate.start; end = candidate.end;
+        start = candidate.start;
+        end = candidate.end;
       }
       const selected = value.slice(start, end);
       if (!selected) return;
-      const converted = keyboard.convert(selected, keyboard.guessDirection(selected));
-      el.focus({ preventScroll: true });
-      el.setRangeText(converted, start, end, 'end');
-      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: converted }));
-      hide(); return;
+      const converted = keyboard.convert(selected, keyboard.guessDirection(selected), persianLayout);
+      replaceControlRange(active, start, end, converted);
+      hide();
+      return;
     }
-    const selection = window.getSelection();
-    if (selection && !selection.isCollapsed && selection.toString()) {
-      const selected = selection.toString();
-      document.execCommand('insertText', false, keyboard.convert(selected, keyboard.guessDirection(selected)));
-      hide(); return;
+
+    if (selection && !selection.isCollapsed && selection.rangeCount > 0 &&
+        active.contains(selection.anchorNode) && active.contains(selection.focusNode)) {
+      const range = selection.getRangeAt(0).cloneRange();
+      const selected = range.toString();
+      if (!selected) return;
+      const converted = keyboard.convert(selected, keyboard.guessDirection(selected), persianLayout);
+      replaceEditableRange(active, range, converted);
+      hide();
+      return;
     }
-    const edit = getEditable(document.activeElement);
-    if (edit) {
-      const candidate = getCandidate(edit);
-      if (candidate) {
-        applyCandidate(candidate);
-      }
-    }
+
+    if (requireSelection) return;
+    const candidate = getCandidate(active);
+    if (candidate) applyCandidate(candidate);
   }
   chrome.runtime.onMessage.addListener(message => {
-    if (message?.type === 'KEYFIX_CONVERT_SELECTION') convertSelectionOrWord();
+    if (message?.type === 'KEYFIX_CONVERT_SELECTION') {
+      const requireSelection = Boolean(message.requireSelection);
+      const contextTarget = requireSelection ? lastContextMenuTarget : null;
+      lastContextMenuTarget = null;
+      convertSelectionOrWord(requireSelection, contextTarget);
+    }
   });
 })();

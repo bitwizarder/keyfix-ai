@@ -1,0 +1,976 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+new file mode 100644
+index 0000000..90a7b1d
+--- /dev/null
++++ b/CHANGELOG.md
+@@ -0,0 +1,20 @@
++# Changelog
++
++All notable changes to KeyFix AI are documented here.
++
++## [1.4.0] - 2026-12-01
++
++### Added
++- Added a localized right-click action to fix selected text in supported editable fields.
++- Added a per-website enable/disable control; excluded hostnames are stored locally.
++- Added a shortcut manager in the popup. Firefox can update the command shortcut on supported versions; Chromium opens its built-in shortcut settings.
++- Added native `insertText` editing paths to preserve editor undo history where supported, with safe fallbacks.
++- Added localized Persian and English context-menu labels.
++
++### Improved
++- Kept the shared Firefox and Chromium application code and browser-specific Manifest V3 backgrounds.
++- Updated privacy and permissions documentation for context menus and local website exclusions.
++
++### Notes
++- Undo behavior depends on the target browser and editor. Custom editors may use their own editing model.
++- The context-menu command acts on selected text inside supported editable controls; it does not modify ordinary webpage text.
+diff --git a/README-fa.md b/README-fa.md
+index 1868c5c..1d8ea2b 100644
+--- a/README-fa.md
++++ b/README-fa.md
+@@ -18,6 +18,9 @@ KeyFix AI یک افزونهٔ سبک و چندمرورگری برای تشخیص
+ - نمایش پیشنهاد اصلاح در کنار فیلدهای متنی پشتیبانی‌شده.
+ - اصلاح عبارت اطراف مکان‌نما با حفظ متن‌های قبل و بعد از آن.
+ - اصلاح دستی متن از طریق پنجرهٔ افزونه.
++- اصلاح متن انتخاب‌شده با منوی راست‌کلیک در فیلدهای ویرایشی پشتیبانی‌شده.
++- روشن یا خاموش‌کردن قابلیت‌های KeyFix AI برای وب‌سایت فعلی.
++- مشاهده و تغییر میانبر؛ در Firefox با API مرورگر در نسخه‌های پشتیبانی‌شده و در Chrome از صفحهٔ رسمی میانبرها.
+ - میانبر پیش‌فرض `Ctrl + Shift + Y` در Windows و Linux و `Command + Shift + Y` در macOS.
+ - رابط فارسی و انگلیسی و ذخیره‌سازی تنظیمات کاربر.
+ - صفحهٔ معرفی افزونه و توسعه‌دهنده.
+@@ -59,19 +62,23 @@ npm run build:all
+ - از پنجرهٔ افزونه برای تبدیل دستی متن استفاده کنید.
+ - برای تبدیل متن انتخاب‌شده یا عبارت نزدیک مکان‌نما از میانبر `Ctrl + Shift + Y` استفاده کنید. میانبر از تنظیمات میانبرهای مرورگر قابل تغییر است.
+ - از تنظیمات پنجرهٔ افزونه، چیدمان فارسی Legacy، Standard یا Auto را انتخاب کنید.
++- برای خاموش‌کردن افزونه در سایت فعلی، کلید مربوط به همان وب‌سایت را در پنجرهٔ افزونه تغییر دهید.
++- برای اصلاح متن انتخاب‌شده در یک فیلد متنی، روی آن راست‌کلیک و گزینهٔ KeyFix AI را انتخاب کنید.
+ 
+ واژه‌نامهٔ داخلی محدود است. KeyFix AI ابزار اصلاح چیدمان صفحه‌کلید است، نه غلط‌یاب عمومی، مترجم یا دستیار نگارش.
+ 
+ ## محدودیت‌ها
+ 
+-افزونه در صفحات HTTP و HTTPS پشتیبانی‌شده اجرا می‌شود، اما در صفحات محافظت‌شدهٔ مرورگر مانند تنظیمات، فروشگاه افزونه‌ها و صفحات داخلی مرورگر قابل اجرا نیست. برخی ویرایشگرهای مبتنی بر Canvas یا ویرایشگرهای سفارشی ممکن است متن قابل‌دسترسی برای افزونه ارائه نکنند.
++افزونه در صفحات HTTP و HTTPS پشتیبانی‌شده اجرا می‌شود، اما در صفحات محافظت‌شدهٔ مرورگر مانند تنظیمات، فروشگاه افزونه‌ها و صفحات داخلی مرورگر قابل اجرا نیست. منوی راست‌کلیک فقط متن انتخاب‌شده در فیلدهای ویرایشی پشتیبانی‌شده را اصلاح می‌کند و متن عادی پاراگراف‌های وب‌سایت را بازنویسی نمی‌کند. برخی ویرایشگرهای مبتنی بر Canvas یا ویرایشگرهای سفارشی ممکن است متن قابل‌دسترسی برای افزونه ارائه نکنند. تاریخچهٔ Undo در مسیرهایی حفظ می‌شود که مرورگر یا ویرایشگر فرمان بومی `insertText` را پشتیبانی کند؛ در مسیرهای جایگزین ممکن است Undo در همهٔ ویرایشگرهای سفارشی قابل اتکا نباشد.
+ 
+ ## حریم خصوصی و مجوزها
+ 
+ تحلیل و تبدیل متن به‌صورت محلی انجام می‌شود و متن صفحه به سرور ارسال نمی‌شود. اسکریپت محتوا برای ارائهٔ پیشنهاد در فیلدهای متنی، در صفحات HTTP و HTTPS اجرا می‌شود.
+ 
+ - `storage`: ذخیرهٔ ترجیحات افزونه.
+-- `activeTab`: پشتیبانی از عملیات روی زبانهٔ فعال.
++- `activeTab`: شناسایی وب‌سایت فعلی پس از بازکردن پنجرهٔ افزونه.
++- `contextMenus`: افزودن فرمان اصلاح متن انتخاب‌شده به منوی راست‌کلیک.
++- فهرست وب‌سایت‌های غیرفعال در `storage.local` ذخیره می‌شود و با حساب مرورگر همگام‌سازی نمی‌شود.
+ 
+ ## مجوز نرم‌افزار
+ 
+diff --git a/README.md b/README.md
+index 9efcc52..df7285f 100644
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,9 @@ A lightweight cross-browser extension that detects text typed with the wrong key
+ - Suggests a correction for the phrase around the caret instead of limiting the suggestion to the last word.
+ - Can correct a single-character typo in a recognized word, including an extra repeated character.
+ - Lets you accept or dismiss suggestions without changing surrounding text.
+-- Includes a popup converter and the `Ctrl+Shift+Y` shortcut for selected text or the phrase near the caret.
+-- Provides a Persian and English interface and remembers your preferences.
++- Includes a popup converter, a right-click action for selected text in supported editors, and the `Ctrl+Shift+Y` default shortcut for selected text or the phrase near the caret.
++- Lets you disable KeyFix AI features on individual websites.
++- Provides a Persian and English interface, a shortcut manager, and remembers your preferences.
+ - Keeps text on-device; no analytics, remote API, or account is used.
+ 
+ ## Supported browsers
+@@ -49,19 +50,22 @@ Refresh pages that were already open before installing or reloading the extensio
+ - Use `Ctrl+Shift+Y` to convert selected text, or the phrase near the caret when there is no selection. The shortcut can be changed in the browser's extension-shortcut settings.
+ - Choose the Persian Legacy, Persian Standard (ISIRI 9147), or automatic keyboard layout mode in the popup.
+ - Turn off **Smart detection** in the popup to see more suggestions. This can also increase false positives.
++- Use the website toggle to disable suggestions on the current site only.
++- Change the shortcut from the popup: Firefox can record a new shortcut where supported; Chromium opens its built-in shortcut settings.
+ 
+ The built-in word lists are intentionally limited. KeyFix AI is a keyboard-layout helper, not a general-purpose spell checker, translator, or grammar checker. Unknown words and longer typos may not be recognized.
+ 
+ ## Limitations
+ 
+-The extension cannot run on protected browser pages such as browser settings, extension stores, and internal pages. Some canvas-based and custom editors may not expose editable text to extensions.
++The extension cannot run on protected browser pages such as browser settings, extension stores, and internal pages. The context-menu action only edits selected text inside supported editable fields; it does not rewrite ordinary webpage paragraphs. Some canvas-based and custom editors may not expose editable text to extensions. Undo history is preserved when the browser/editor accepts the native `insertText` editing command; fallback editing paths may not be undoable in every custom editor.
+ 
+ ## Privacy and permissions
+ 
+ KeyFix AI processes text locally and does not transmit page text. Its content script runs on HTTP and HTTPS pages to offer suggestions in editable fields.
+ 
+-- `storage`: saves extension preferences.
+-- `activeTab`: supports actions on the active tab.
++- `storage`: saves preferences and the local list of excluded websites.
++- `activeTab`: lets the popup identify the current website after the user opens it.
++- `contextMenus`: adds the selected-text action to the right-click menu.
+ 
+ ## Development
+ 
+diff --git a/_locales/en/messages.json b/_locales/en/messages.json
+index cacad6b..b01582e 100644
+--- a/_locales/en/messages.json
++++ b/_locales/en/messages.json
+@@ -7,5 +7,8 @@
+   },
+   "convertSelectionCommand": {
+     "message": "Convert selected text or the phrase near the caret"
++  },
++  "contextMenuTitle": {
++    "message": "Fix selected text with KeyFix AI"
+   }
+ }
+diff --git a/_locales/fa/messages.json b/_locales/fa/messages.json
+index 06d4ea0..02ec4ec 100644
+--- a/_locales/fa/messages.json
++++ b/_locales/fa/messages.json
+@@ -7,5 +7,8 @@
+   },
+   "convertSelectionCommand": {
+     "message": "تبدیل متن انتخاب‌شده یا عبارت زیر مکان‌نما"
++  },
++  "contextMenuTitle": {
++    "message": "اصلاح متن انتخاب‌شده با KeyFix AI"
+   }
+ }
+diff --git a/background.js b/background.js
+index 3cb8c41..e7f28d8 100644
+--- a/background.js
++++ b/background.js
+@@ -1,11 +1,55 @@
+-// Keyboard shortcut handler. The page content script performs the edit locally.
++// Shared background entry point for Firefox and Chromium Manifest V3.
++const KEYFIX_MENU_ID = 'keyfix-ai-fix-selection';
++
++function createKeyFixContextMenu() {
++  try {
++    chrome.contextMenus.removeAll(() => {
++      // Read lastError so expected startup races do not become unhandled errors.
++      void chrome.runtime.lastError;
++      chrome.contextMenus.create({
++        id: KEYFIX_MENU_ID,
++        title: chrome.i18n.getMessage('contextMenuTitle') || 'Fix selected text with KeyFix AI',
++        contexts: ['selection']
++      }, () => {
++        void chrome.runtime.lastError;
++      });
++    });
++  } catch (_) {
++    // Context menus may be unavailable on restricted browser surfaces.
++  }
++}
++
++chrome.runtime.onInstalled.addListener(createKeyFixContextMenu);
++chrome.runtime.onStartup.addListener(createKeyFixContextMenu);
++
++chrome.contextMenus.onClicked.addListener((info, tab) => {
++  if (info.menuItemId !== KEYFIX_MENU_ID || tab?.id == null) return;
++
++  const target = Number.isInteger(info.frameId) ? { frameId: info.frameId } : {};
++  const message = {
++    type: 'KEYFIX_CONVERT_SELECTION',
++    requireSelection: true,
++    selectionText: info.selectionText || ''
++  };
++
++  try {
++    const pending = chrome.tabs.sendMessage(tab.id, message, target);
++    pending?.catch?.(() => {
++      // Protected pages and frames without the content script are intentionally ignored.
++    });
++  } catch (_) {
++    // Protected pages and frames without the content script are intentionally ignored.
++  }
++});
++
++// Keyboard shortcut handler. The content script performs the edit locally.
+ chrome.commands.onCommand.addListener(async (command) => {
+-  if (command !== "convert-selection") return;
++  if (command !== 'convert-selection') return;
+   try {
+     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+     if (tab?.id == null) return;
+-    await chrome.tabs.sendMessage(tab.id, { type: "KEYFIX_CONVERT_SELECTION" });
++    await chrome.tabs.sendMessage(tab.id, { type: 'KEYFIX_CONVERT_SELECTION' });
+   } catch (_) {
+-    // Restricted Chrome pages and pages without the content script are intentionally ignored.
++    // Restricted browser pages and pages without the content script are intentionally ignored.
+   }
+ });
+diff --git a/content.js b/content.js
+index 5372f94..d49e935 100644
+--- a/content.js
++++ b/content.js
+@@ -8,6 +8,10 @@
+   if (!locale) throw new Error('KeyFix language translations did not load.');
+ 
+   let enabled = true;
++  let suggestionsEnabled = true;
++  let siteEnabled = true;
++  let lastEditableTarget = null;
++  let lastContextMenuTarget = null;
+   let smartMode = true;
+   let persianLayout = 'legacy';
+   let language = locale.getDefaultLanguage();
+@@ -16,15 +20,31 @@
+   let dismissedSignature = '';
+ 
+   chrome.storage.sync.get({ suggestions: true, smartMode: true, language: null, persianLayout: 'legacy' }, data => {
+-    enabled = data.suggestions;
++    suggestionsEnabled = data.suggestions;
++    enabled = suggestionsEnabled && siteEnabled;
+     smartMode = data.smartMode;
+     persianLayout = keyboard.normalizeLayout(data.persianLayout);
+     language = locale.resolveLanguage(data.language);
+   });
++  chrome.storage.local.get({ disabledSites: [] }, data => {
++    const disabledSites = Array.isArray(data.disabledSites) ? data.disabledSites : [];
++    siteEnabled = !disabledSites.includes(location.hostname.toLowerCase());
++    enabled = suggestionsEnabled && siteEnabled;
++    if (!enabled) hide();
++  });
++
+   chrome.storage.onChanged.addListener((changes, area) => {
++    if (area === 'local' && changes.disabledSites) {
++      const disabledSites = Array.isArray(changes.disabledSites.newValue) ? changes.disabledSites.newValue : [];
++      siteEnabled = !disabledSites.includes(location.hostname.toLowerCase());
++      enabled = suggestionsEnabled && siteEnabled;
++      if (!enabled) hide();
++      return;
++    }
+     if (area !== 'sync') return;
+     if (changes.suggestions) {
+-      enabled = changes.suggestions.newValue;
++      suggestionsEnabled = changes.suggestions.newValue;
++      enabled = suggestionsEnabled && siteEnabled;
+       if (!enabled) hide();
+     }
+     if (changes.smartMode) smartMode = changes.smartMode.newValue;
+@@ -47,6 +67,81 @@
+     return null;
+   }
+   function isControl(el) { return el.matches(controlSelector); }
++  document.addEventListener('focusin', event => {
++    const editable = getEditable(event.target);
++    if (editable) lastEditableTarget = editable;
++  }, true);
++  document.addEventListener('contextmenu', event => {
++    const editable = getEditable(event.target);
++    lastContextMenuTarget = editable;
++    if (editable) lastEditableTarget = editable;
++  }, true);
++
++  function dispatchReplacementInput(el, text) {
++    let event;
++    try {
++      event = new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: text });
++    } catch (_) {
++      event = new Event('input', { bubbles: true });
++    }
++    el.dispatchEvent(event);
++  }
++
++  // insertText usually participates in the editor's native undo history. If a browser/editor
++  // rejects it, fall back to the standard DOM selection APIs and still emit an input event.
++  function replaceControlRange(el, start, end, replacement) {
++    const previous = el.value || '';
++    const expected = previous.slice(0, start) + replacement + previous.slice(end);
++    el.focus({ preventScroll: true });
++    try {
++      el.setSelectionRange(start, end);
++      let inputSeen = false;
++      const markInput = () => { inputSeen = true; };
++      el.addEventListener('input', markInput, { once: true });
++      document.execCommand('insertText', false, replacement);
++      el.removeEventListener('input', markInput);
++      if (el.value === expected) {
++        if (!inputSeen) dispatchReplacementInput(el, replacement);
++        return true;
++      }
++    } catch (_) {
++      // Fall back below when insertText is unavailable.
++    }
++    el.setRangeText(replacement, start, end, 'end');
++    dispatchReplacementInput(el, replacement);
++    return true;
++  }
++
++  function replaceEditableRange(el, range, replacement) {
++    if (!range || !el.contains(range.commonAncestorContainer) || !range.toString()) return false;
++    el.focus({ preventScroll: true });
++    const selection = window.getSelection();
++    selection.removeAllRanges();
++    selection.addRange(range);
++    try {
++      let inputSeen = false;
++      const markInput = () => { inputSeen = true; };
++      el.addEventListener('input', markInput, { once: true });
++      const inserted = document.execCommand('insertText', false, replacement);
++      el.removeEventListener('input', markInput);
++      if (inserted) {
++        if (!inputSeen) dispatchReplacementInput(el, replacement);
++        return true;
++      }
++    } catch (_) {
++      // Fall back below when insertText is unavailable.
++    }
++    range.deleteContents();
++    const textNode = document.createTextNode(replacement);
++    range.insertNode(textNode);
++    const caret = document.createRange();
++    caret.setStartAfter(textNode);
++    caret.collapse(true);
++    selection.removeAllRanges();
++    selection.addRange(caret);
++    dispatchReplacementInput(el, replacement);
++    return true;
++  }
+   function getTextModel(root) {
+     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+     const nodes = [];
+@@ -126,24 +221,13 @@
+     if (candidate.kind === 'control') {
+       const current = el.value || '';
+       if (current.slice(candidate.start, candidate.end) !== candidate.original) { hide(); return; }
+-      el.focus({ preventScroll: true });
+-      el.setRangeText(candidate.replacement, candidate.start, candidate.end, 'preserve');
+-      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: candidate.replacement }));
++      replaceControlRange(el, candidate.start, candidate.end, candidate.replacement);
+       hide();
+       return;
+     }
+     const range = candidate.range;
+     if (!range || range.toString() !== candidate.original) { hide(); return; }
+-    el.focus({ preventScroll: true });
+-    const selection = window.getSelection();
+-    selection.removeAllRanges(); selection.addRange(range);
+-    range.deleteContents();
+-    const textNode = document.createTextNode(candidate.replacement);
+-    range.insertNode(textNode);
+-    const caret = document.createRange();
+-    caret.setStartAfter(textNode); caret.collapse(true);
+-    selection.removeAllRanges(); selection.addRange(caret);
+-    el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: candidate.replacement }));
++    replaceEditableRange(el, range, candidate.replacement);
+     hide();
+   }
+   function createBubble(candidate, signature) {
+@@ -200,39 +284,56 @@
+   document.addEventListener('scroll', hide, true);
+   window.addEventListener('resize', hide);
+ 
+-  function convertSelectionOrWord() {
+-    const el = getEditable(document.activeElement);
+-    if (el && isControl(el)) {
+-      const value = el.value || '';
+-      let start = el.selectionStart ?? 0, end = el.selectionEnd ?? 0;
++  function convertSelectionOrWord(requireSelection = false, contextTarget = null) {
++    if (!siteEnabled) return;
++    const selection = window.getSelection();
++    if (requireSelection && (!contextTarget || !contextTarget.isConnected)) return;
++    const active = contextTarget || getEditable(document.activeElement) ||
++      getEditable(selection?.anchorNode?.parentElement) ||
++      (lastEditableTarget?.isConnected ? lastEditableTarget : null);
++
++    if (!active) return;
++
++    if (isControl(active)) {
++      const value = active.value || '';
++      let start = typeof active.selectionStart === 'number' ? active.selectionStart : 0;
++      let end = typeof active.selectionEnd === 'number' ? active.selectionEnd : start;
+       if (start === end) {
+-        const candidate = getCandidate(el);
++        if (requireSelection) return;
++        const candidate = getCandidate(active);
+         if (!candidate) return;
+-        start = candidate.start; end = candidate.end;
++        start = candidate.start;
++        end = candidate.end;
+       }
+       const selected = value.slice(start, end);
+       if (!selected) return;
+       const converted = keyboard.convert(selected, keyboard.guessDirection(selected), persianLayout);
+-      el.focus({ preventScroll: true });
+-      el.setRangeText(converted, start, end, 'end');
+-      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: converted }));
+-      hide(); return;
+-    }
+-    const selection = window.getSelection();
+-    if (selection && !selection.isCollapsed && selection.toString()) {
+-      const selected = selection.toString();
+-      document.execCommand('insertText', false, keyboard.convert(selected, keyboard.guessDirection(selected), persianLayout));
+-      hide(); return;
++      replaceControlRange(active, start, end, converted);
++      hide();
++      return;
+     }
+-    const edit = getEditable(document.activeElement);
+-    if (edit) {
+-      const candidate = getCandidate(edit);
+-      if (candidate) {
+-        applyCandidate(candidate);
+-      }
++
++    if (selection && !selection.isCollapsed && selection.rangeCount > 0 &&
++        active.contains(selection.anchorNode) && active.contains(selection.focusNode)) {
++      const range = selection.getRangeAt(0).cloneRange();
++      const selected = range.toString();
++      if (!selected) return;
++      const converted = keyboard.convert(selected, keyboard.guessDirection(selected), persianLayout);
++      replaceEditableRange(active, range, converted);
++      hide();
++      return;
+     }
++
++    if (requireSelection) return;
++    const candidate = getCandidate(active);
++    if (candidate) applyCandidate(candidate);
+   }
+   chrome.runtime.onMessage.addListener(message => {
+-    if (message?.type === 'KEYFIX_CONVERT_SELECTION') convertSelectionOrWord();
++    if (message?.type === 'KEYFIX_CONVERT_SELECTION') {
++      const requireSelection = Boolean(message.requireSelection);
++      const contextTarget = requireSelection ? lastContextMenuTarget : null;
++      lastContextMenuTarget = null;
++      convertSelectionOrWord(requireSelection, contextTarget);
++    }
+   });
+ })();
+diff --git a/docs/RELEASE-1.4.0.md b/docs/RELEASE-1.4.0.md
+new file mode 100644
+index 0000000..e62e650
+--- /dev/null
++++ b/docs/RELEASE-1.4.0.md
+@@ -0,0 +1,48 @@
++# KeyFix AI 1.4.0 release checklist
++
++## Before publishing
++
++1. Run `npm test`, `npm run check`, and `npm run build:all` on Node.js 22 or newer.
++2. Test `dist/chromium` in Chrome and `dist/firefox` in Firefox.
++3. Confirm the popup font, Persian Legacy/Standard/Auto layouts, suggestions, context menu, per-site toggle, shortcut management, and Undo behavior in supported text fields.
++4. Inspect both generated `manifest.json` files and confirm the version is `1.4.0`.
++5. Create the browser ZIPs from the contents of each distribution directory, keeping `manifest.json` at the ZIP root.
++
++## GitHub
++
++1. Commit the release on `feature/v1.4.0-cross-browser`.
++2. Push the branch and open a pull request into `main`.
++3. Merge after CI passes.
++4. Pull the updated `main`, create the `v1.4.0` tag, and push the tag.
++5. Create a GitHub Release for `v1.4.0`, use the `CHANGELOG.md` notes, and attach both browser ZIPs.
++
++## Firefox Add-ons (existing listing)
++
++1. Open the existing KeyFix AI add-on in the AMO developer dashboard. Do not create a new add-on.
++2. Upload the ZIP created from `dist/firefox`.
++3. Keep the existing add-on ID `keyfix-ai@bitwizarder.dev`.
++4. Review the validator output and resolve any errors before submitting.
++5. Explain the new `contextMenus` permission as being used only to add a selected-text correction command to the right-click menu. Explain that `storage.local` stores the user's local list of sites where the extension is disabled.
++6. Confirm the data-collection declaration remains accurate: text is processed locally and is not sent to the developer or a remote service.
++7. Submit the version for review.
++
++## Chrome Web Store
++
++1. Open the existing KeyFix AI item in the Chrome Web Store Developer Dashboard, if one has already been published.
++2. Upload the ZIP created from `dist/chromium` as a new package for that same item; do not create a duplicate listing.
++3. Review the permissions/privacy declarations. Explain `contextMenus`, `activeTab`, and `storage` accurately.
++4. Update the listing text only if the existing listing needs to mention the new context-menu and per-site controls.
++5. Submit the updated package for review.
++
++If KeyFix AI has not yet been published in the Chrome Web Store, use the first-publication flow instead of the existing-item update flow.
++
++## Packaging with PowerShell
++
++Run from the repository root after `npm run build:all`:
++
++```powershell
++Compress-Archive -Path .\dist\firefox\* -DestinationPath .\dist\KeyFix-AI-Firefox-v1.4.0.zip -Force
++Compress-Archive -Path .\dist\chromium\* -DestinationPath .\dist\KeyFix-AI-Chromium-v1.4.0.zip -Force
++```
++
++The `manifest.json` file must be at the root of each ZIP, not nested inside another folder.
+diff --git a/language.js b/language.js
+index b5bc37f..a18b25a 100644
+--- a/language.js
++++ b/language.js
+@@ -25,6 +25,19 @@
+       smartModeDescription: 'پیشنهاد خودکار برای عبارت‌های آشنای فارسی و انگلیسی؛ مزاحمت کمتر.',
+       privacy: 'پردازش متن به‌صورت محلی',
+       shortcut: 'Ctrl + Shift + Y',
++      siteSettingsTitle: 'فعال‌بودن در این وب‌سایت',
++      siteSettingsDescription: 'KeyFix AI را فقط برای این وب‌سایت روشن یا خاموش کن.',
++      shortcutSettingsTitle: 'میانبر تبدیل متن',
++      shortcutSettingsDescription: 'در Firefox از همین‌جا ضبط کن؛ در Chrome تنظیمات میانبر مرورگر باز می‌شود.',
++      manageShortcut: 'تغییر میانبر',
++      pressShortcut: 'کلیدهای میانبر را بزن…',
++      shortcutChanged: 'میانبر با موفقیت تغییر کرد.',
++      shortcutCancelled: 'تغییر میانبر لغو شد.',
++      shortcutInvalid: 'یک میانبر شامل Ctrl، Alt یا Command به‌همراه یک کلید انتخاب کن.',
++      shortcutUnavailable: 'برای تغییر میانبر از تنظیمات مرورگر استفاده کن.',
++      shortcutNotSet: 'تنظیم نشده',
++      siteEnabled: 'KeyFix AI در این وب‌سایت فعال است.',
++      siteDisabled: 'KeyFix AI در این وب‌سایت غیرفعال شد.',
+       refreshHint: 'برای فعال‌شدن در تب‌های باز، صفحه را یک‌بار تازه‌سازی کن.',
+       switchLanguage: 'English',
+       switchLanguageTitle: 'Switch interface language to English',
+@@ -85,6 +98,19 @@
+       smartModeDescription: 'Fewer suggestions; favors familiar Persian and English phrases.',
+       privacy: 'Text is processed locally',
+       shortcut: 'Ctrl + Shift + Y',
++      siteSettingsTitle: 'Enable on this website',
++      siteSettingsDescription: 'Turn KeyFix AI on or off for this website only.',
++      shortcutSettingsTitle: 'Text conversion shortcut',
++      shortcutSettingsDescription: 'Record a shortcut here in Firefox; Chrome opens its built-in shortcut settings.',
++      manageShortcut: 'Change shortcut',
++      pressShortcut: 'Press your new shortcut…',
++      shortcutChanged: 'Shortcut updated successfully.',
++      shortcutCancelled: 'Shortcut change cancelled.',
++      shortcutInvalid: 'Choose a shortcut with Ctrl, Alt, or Command and one other key.',
++      shortcutUnavailable: 'Use your browser shortcut settings to change this command.',
++      shortcutNotSet: 'Not assigned',
++      siteEnabled: 'KeyFix AI is enabled on this website.',
++      siteDisabled: 'KeyFix AI is disabled on this website.',
+       refreshHint: 'Refresh already-open tabs to enable the extension.',
+       switchLanguage: 'فارسی',
+       switchLanguageTitle: 'تغییر زبان رابط به فارسی',
+diff --git a/manifests/chromium.json b/manifests/chromium.json
+index c9d53d6..24aa98a 100644
+--- a/manifests/chromium.json
++++ b/manifests/chromium.json
+@@ -1,12 +1,13 @@
+ {
+   "manifest_version": 3,
+   "name": "__MSG_extensionName__",
+-  "version": "1.3.0",
++  "version": "1.4.0",
+   "description": "__MSG_extensionDescription__",
+   "default_locale": "en",
+   "permissions": [
+     "storage",
+-    "activeTab"
++    "activeTab",
++    "contextMenus"
+   ],
+   "background": {
+     "service_worker": "background.js"
+diff --git a/manifests/firefox.json b/manifests/firefox.json
+index 65f3cfe..3f13fc7 100644
+--- a/manifests/firefox.json
++++ b/manifests/firefox.json
+@@ -1,12 +1,13 @@
+ {
+   "manifest_version": 3,
+   "name": "__MSG_extensionName__",
+-  "version": "1.3.0",
++  "version": "1.4.0",
+   "description": "__MSG_extensionDescription__",
+   "default_locale": "en",
+   "permissions": [
+     "storage",
+-    "activeTab"
++    "activeTab",
++    "contextMenus"
+   ],
+   "background": {
+     "scripts": [
+diff --git a/package.json b/package.json
+index 81f1b9d..d800d89 100644
+--- a/package.json
++++ b/package.json
+@@ -1,8 +1,8 @@
+ {
+   "name": "keyfix-ai",
+-  "version": "1.3.0",
++  "version": "1.4.0",
+   "private": true,
+-  "description": "A local-first cross-browser extension for correcting Persian and English keyboard-layout mistakes.",
++  "description": "A local-first cross-browser Persian and English keyboard-layout correction extension.",
+   "scripts": {
+     "test": "node --test",
+     "check": "node --check keyboard.js && node --check language.js && node --check content.js && node --check popup.js && node --check background.js && node --check about.js && node --check scripts/build.mjs",
+diff --git a/popup.css b/popup.css
+index aeac57d..d136fbd 100644
+--- a/popup.css
++++ b/popup.css
+@@ -357,6 +357,9 @@ footer {
+   font-size: 9px;
+ }
+ .shortcut {
++  display: inline-flex;
++  align-self: flex-start;
++  margin-top: 3px;
+   direction: ltr;
+   border: 1px solid #303955;
+   border-radius: 6px;
+@@ -393,3 +396,34 @@ footer {
+   outline: 2px solid #a99cff;
+   outline-offset: 2px;
+ }
++
++[hidden] {
++  display: none !important;
++}
++.site-host {
++  direction: ltr;
++  text-align: start;
++  overflow-wrap: anywhere;
++  color: #a5b4d4 !important;
++  font-size: 9px !important;
++}
++.shortcut-settings {
++  align-items: center;
++}
++.shortcut-manage {
++  flex: none;
++  padding: 7px 10px;
++  border: 1px solid #454d7a;
++  border-radius: 8px;
++  background: #202747;
++  color: #d9d5ff;
++  font-size: 10px;
++  white-space: nowrap;
++}
++.shortcut-manage:hover {
++  background: #2a345b;
++}
++.shortcut-manage:disabled {
++  opacity: .65;
++  cursor: default;
++}
+diff --git a/popup.html b/popup.html
+index ade8e94..3c64b4a 100644
+--- a/popup.html
++++ b/popup.html
+@@ -45,11 +45,21 @@
+       <div class="setting-copy"><strong id="suggestionsTitle">پیشنهاد هنگام تایپ</strong><small id="suggestionsDescription">در همان صفحه، پیشنهاد اصلاح را کنار فیلد نشان بده.</small></div>
+       <label class="switch"><input type="checkbox" id="suggestions" aria-labelledby="suggestionsTitle" checked><span></span></label>
+     </section>
+-    <section class="settings settings-last">
++    <section class="settings">
+       <div class="setting-copy"><strong id="smartModeTitle">تشخیص دقیق‌تر</strong><small id="smartModeDescription">پیشنهاد خودکار برای عبارت‌های آشنای فارسی و انگلیسی؛ مزاحمت کمتر.</small></div>
+       <label class="switch"><input type="checkbox" id="smartMode" aria-labelledby="smartModeTitle" checked><span></span></label>
+     </section>
+-    <footer><span id="privacyText">🔒 پردازش متن به‌صورت محلی</span><span id="shortcut" class="shortcut">Ctrl + Shift + Y</span></footer>
++    <section class="settings" id="siteSettings" hidden>
++      <div class="setting-copy"><strong id="siteSettingsTitle">فعال‌بودن در این وب‌سایت</strong><small id="siteSettingsDescription">پیشنهادهای KeyFix AI را فقط برای این وب‌سایت روشن یا خاموش کن.</small><small id="siteHost" class="site-host"></small></div>
++      <label class="switch"><input type="checkbox" id="siteEnabled" aria-labelledby="siteSettingsTitle"><span></span></label>
++    </section>
++    <section class="settings settings-last shortcut-settings">
++      <div class="setting-copy"><strong id="shortcutSettingsTitle">میانبر تبدیل متن</strong><small id="shortcutSettingsDescription">میانبر فعلی را ببین یا از تنظیمات مرورگر تغییر بده.</small>
++        <span id="shortcut" class="shortcut">Ctrl + Shift + Y</span>
++      </div>
++      <button id="manageShortcut" class="shortcut-manage" type="button" disabled>تغییر میانبر</button>
++    </section>
++    <footer><span id="privacyText">🔒 پردازش متن به‌صورت محلی</span></footer>
+     <div id="refreshHint" class="footnote">برای فعال‌شدن در تب‌های باز، صفحه را یک‌بار تازه‌سازی کن.</div>
+     <div class="about-link-row"><a id="aboutLink" href="about.html" target="_blank" rel="noopener noreferrer">درباره KeyFix AI و سازنده</a></div>
+   </main>
+diff --git a/popup.js b/popup.js
+index cdd1eba..09250f8 100644
+--- a/popup.js
++++ b/popup.js
+@@ -4,6 +4,11 @@ const keyboard = globalThis.KeyFixKeyboard;
+ const locale = globalThis.KeyFixLocale;
+ let language = locale.getDefaultLanguage();
+ let persianLayout = 'legacy';
++let activeSiteHost = '';
++let currentShortcut = '';
++let shortcutCaptureActive = false;
++let previousShortcut = '';
++let shortcutKeyHandler = null;
+ 
+ function applyLanguage(nextLanguage) {
+   language = locale.resolveLanguage(nextLanguage);
+@@ -16,7 +21,9 @@ function applyLanguage(nextLanguage) {
+     'brandSubtitle', 'heroTitle', 'heroDescription', 'sourceLabel',
+     'persianLayoutTitle', 'persianLayoutDescription',
+     'resultLabel', 'suggestionsTitle', 'suggestionsDescription', 'smartModeTitle',
+-    'smartModeDescription', 'refreshHint', 'aboutLink'
++    'smartModeDescription', 'refreshHint', 'aboutLink',
++    'siteSettingsTitle', 'siteSettingsDescription',
++    'shortcutSettingsTitle', 'shortcutSettingsDescription'
+   ]) {
+     $(id).textContent = strings[id];
+   }
+@@ -32,7 +39,8 @@ function applyLanguage(nextLanguage) {
+   $('copy').textContent = strings.copy;
+   $('copy').title = strings.copyTitle;
+   $('privacyText').textContent = `🔒 ${strings.privacy}`;
+-  $('shortcut').textContent = strings.shortcut;
++  $('manageShortcut').textContent = strings.manageShortcut;
++  $('shortcut').textContent = currentShortcut || strings.shortcut;
+   $('languageToggle').textContent = strings.switchLanguage;
+   $('languageToggle').title = strings.switchLanguageTitle;
+   $('languageToggle').setAttribute('aria-label', strings.switchLanguageTitle);
+@@ -58,6 +66,155 @@ $('copy').addEventListener('click', async () => {
+   try { await navigator.clipboard.writeText(result.value); notice.textContent = locale.messages[language].copied; }
+   catch { result.focus(); result.select(); notice.textContent = locale.messages[language].copyFallback; }
+ });
++function loadCurrentShortcut() {
++  chrome.commands.getAll(commands => {
++    const command = (commands || []).find(item => item.name === 'convert-selection');
++    currentShortcut = command?.shortcut || '';
++    $('manageShortcut').disabled = false;
++    $('shortcut').textContent = currentShortcut || locale.messages[language].shortcutNotSet;
++  });
++}
++
++function initializeSiteControl() {
++  chrome.tabs.query({ active: true, lastFocusedWindow: true }, tabs => {
++    const tabUrl = tabs?.[0]?.url;
++    let parsed;
++    try { parsed = new URL(tabUrl); } catch (_) { return; }
++    if (!['http:', 'https:'].includes(parsed.protocol)) return;
++
++    activeSiteHost = parsed.hostname.toLowerCase();
++    $('siteSettings').hidden = false;
++    $('siteHost').textContent = activeSiteHost;
++    chrome.storage.local.get({ disabledSites: [] }, data => {
++      const disabledSites = Array.isArray(data.disabledSites) ? data.disabledSites : [];
++      $('siteEnabled').checked = !disabledSites.includes(activeSiteHost);
++    });
++  });
++}
++
++$('siteEnabled').addEventListener('change', event => {
++  if (!activeSiteHost) return;
++  chrome.storage.local.get({ disabledSites: [] }, data => {
++    const disabledSites = new Set(Array.isArray(data.disabledSites) ? data.disabledSites : []);
++    if (event.target.checked) disabledSites.delete(activeSiteHost);
++    else disabledSites.add(activeSiteHost);
++    chrome.storage.local.set({ disabledSites: [...disabledSites] }, () => {
++      const strings = locale.messages[language];
++      notice.textContent = event.target.checked ? strings.siteEnabled : strings.siteDisabled;
++    });
++  });
++});
++
++function openBrowserShortcutSettings() {
++  const commandsApi = globalThis.browser?.commands;
++  if (typeof commandsApi?.openShortcutSettings === 'function') {
++    commandsApi.openShortcutSettings().catch(() => {});
++    return;
++  }
++  const url = 'chrome://extensions/shortcuts';
++  chrome.tabs.create({ url });
++}
++
++function restorePreviousShortcut() {
++  if (!shortcutCaptureActive) return;
++  shortcutCaptureActive = false;
++  document.removeEventListener('keydown', shortcutKeyHandler, true);
++  window.removeEventListener('blur', cancelShortcutCapture);
++  const api = globalThis.browser?.commands;
++  if (api?.update) {
++    api.update({ name: 'convert-selection', shortcut: previousShortcut }).catch(() => {});
++  }
++  $('manageShortcut').textContent = locale.messages[language].manageShortcut;
++  notice.textContent = locale.messages[language].shortcutCancelled;
++}
++
++function normalizeShortcutKey(event) {
++  if (/^[a-z0-9]$/i.test(event.key)) return event.key.toUpperCase();
++  if (/^F(?:[1-9]|1[0-9])$/.test(event.key)) return event.key.toUpperCase();
++  const aliases = {
++    ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right',
++    PageUp: 'PageUp', PageDown: 'PageDown', Home: 'Home', End: 'End',
++    Insert: 'Insert', Delete: 'Delete', ' ': 'Space', ',': 'Comma', '.': 'Period'
++  };
++  return aliases[event.key] || '';
++}
++
++async function commitCapturedShortcut(event) {
++  if (event.key === 'Escape') {
++    event.preventDefault();
++    restorePreviousShortcut();
++    return;
++  }
++  if (['Control', 'Shift', 'Alt', 'Meta'].includes(event.key)) return;
++  const key = normalizeShortcutKey(event);
++  const hasPrimaryModifier = event.ctrlKey || event.altKey || event.metaKey;
++  if (!key || !hasPrimaryModifier || event.getModifierState?.('AltGraph')) {
++    notice.textContent = locale.messages[language].shortcutInvalid;
++    return;
++  }
++
++  event.preventDefault();
++  event.stopPropagation();
++  const parts = [];
++  if (event.metaKey) parts.push('Command');
++  else if (event.ctrlKey) parts.push('Ctrl');
++  if (event.altKey) parts.push('Alt');
++  if (event.shiftKey) parts.push('Shift');
++  parts.push(key);
++  if (parts.length > 3) {
++    notice.textContent = locale.messages[language].shortcutInvalid;
++    return;
++  }
++  const shortcut = parts.join('+');
++
++  shortcutCaptureActive = false;
++  document.removeEventListener('keydown', shortcutKeyHandler, true);
++  window.removeEventListener('blur', cancelShortcutCapture);
++  try {
++    await globalThis.browser.commands.update({ name: 'convert-selection', shortcut });
++    loadCurrentShortcut();
++    $('manageShortcut').textContent = locale.messages[language].manageShortcut;
++    notice.textContent = locale.messages[language].shortcutChanged;
++  } catch (_) {
++    try {
++      await globalThis.browser.commands.update({ name: 'convert-selection', shortcut: previousShortcut });
++    } catch (_) {}
++    loadCurrentShortcut();
++    $('manageShortcut').textContent = locale.messages[language].manageShortcut;
++    notice.textContent = locale.messages[language].shortcutUnavailable;
++  }
++}
++
++function cancelShortcutCapture() {
++  restorePreviousShortcut();
++}
++
++$('manageShortcut').addEventListener('click', async () => {
++  const commandApi = globalThis.browser?.commands;
++  if (typeof commandApi?.update !== 'function') {
++    openBrowserShortcutSettings();
++    return;
++  }
++  if (shortcutCaptureActive) {
++    restorePreviousShortcut();
++    return;
++  }
++
++  previousShortcut = currentShortcut;
++  try {
++    // Temporarily clear the current binding so it cannot intercept the keys being recorded.
++    await commandApi.update({ name: 'convert-selection', shortcut: '' });
++    shortcutCaptureActive = true;
++    $('manageShortcut').textContent = locale.messages[language].pressShortcut;
++    notice.textContent = locale.messages[language].pressShortcut;
++    shortcutKeyHandler = event => { void commitCapturedShortcut(event); };
++    document.addEventListener('keydown', shortcutKeyHandler, true);
++    window.addEventListener('blur', cancelShortcutCapture, { once: true });
++  } catch (_) {
++    openBrowserShortcutSettings();
++  }
++});
++
+ chrome.storage.sync.get({ suggestions: true, smartMode: true, language: null, persianLayout: 'legacy' }, data => {
+   $('suggestions').checked = data.suggestions;
+   $('smartMode').checked = data.smartMode;
+@@ -65,6 +222,8 @@ chrome.storage.sync.get({ suggestions: true, smartMode: true, language: null, pe
+   $('persianLayout').value = persianLayout;
+   applyLanguage(data.language);
+ });
++initializeSiteControl();
++loadCurrentShortcut();
+ $('persianLayout').addEventListener('change', e => {
+   persianLayout = keyboard.normalizeLayout(e.target.value);
+   chrome.storage.sync.set({ persianLayout });
+diff --git a/tests/features.test.js b/tests/features.test.js
+new file mode 100644
+index 0000000..9177d60
+--- /dev/null
++++ b/tests/features.test.js
+@@ -0,0 +1,72 @@
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const test = require('node:test');
++
++const root = path.resolve(__dirname, '..');
++const read = file => fs.readFileSync(path.join(root, file), 'utf8');
++const chromium = JSON.parse(read('manifests/chromium.json'));
++const firefox = JSON.parse(read('manifests/firefox.json'));
++const background = read('background.js');
++const content = read('content.js');
++const popup = read('popup.html');
++const popupJs = read('popup.js');
++const locale = read('language.js');
++
++test('both browser manifests request contextMenus without broad host permissions', () => {
++  for (const manifest of [chromium, firefox]) {
++    assert.ok(manifest.permissions.includes('contextMenus'));
++    assert.ok(manifest.permissions.includes('storage'));
++    assert.equal('host_permissions' in manifest, false);
++  }
++});
++
++test('background registers a localized selection-only context menu and targets the clicked frame', () => {
++  assert.match(background, /contexts:\s*\['selection'\]/);
++  assert.match(background, /chrome\.i18n\.getMessage\('contextMenuTitle'\)/);
++  assert.match(background, /requireSelection:\s*true/);
++  assert.match(background, /frameId:\s*info\.frameId/);
++});
++
++test('content script maintains per-site exclusions in local storage', () => {
++  assert.match(content, /chrome\.storage\.local\.get\(\{ disabledSites: \[\] \}/);
++  assert.match(content, /changes\.disabledSites/);
++  assert.match(content, /lastContextMenuTarget = editable/);
++  assert.match(content, /if \(requireSelection && \(!contextTarget \|\| !contextTarget\.isConnected\)\) return/);
++  assert.match(content, /location\.hostname\.toLowerCase\(\)/);
++  assert.match(content, /if \(!siteEnabled\) return;/);
++});
++
++test('editable replacements prefer native insertText for undo history and retain a fallback', () => {
++  assert.match(content, /document\.execCommand\('insertText', false, replacement\)/);
++  assert.match(content, /setRangeText\(replacement, start, end, 'end'\)/);
++  assert.match(content, /range\.deleteContents\(\)/);
++});
++
++test('popup exposes website and shortcut controls', () => {
++  assert.match(popup, /id="siteSettings"/);
++  assert.match(popup, /id="siteEnabled"/);
++  assert.match(popup, /id="manageShortcut"/);
++  assert.match(popup, /id="manageShortcut"[^>]*disabled/);
++  assert.match(popupJs, /chrome\.storage\.local\.set\(\{ disabledSites:/);
++  assert.match(popupJs, /chrome:\/\/extensions\/shortcuts/);
++  assert.match(popupJs, /browser\.commands\.update/);
++  assert.match(popupJs, /openShortcutSettings/);
++  assert.match(popupJs, /parts\.length > 3/);
++});
++
++test('Persian and English translations contain all new popup keys', () => {
++  const api = require('../language.js');
++  const keys = [
++    'siteSettingsTitle', 'siteSettingsDescription', 'shortcutSettingsTitle',
++    'shortcutSettingsDescription', 'manageShortcut', 'pressShortcut',
++    'shortcutChanged', 'shortcutCancelled', 'shortcutInvalid',
++    'shortcutUnavailable', 'shortcutNotSet', 'siteEnabled', 'siteDisabled'
++  ];
++  for (const language of ['fa', 'en']) {
++    for (const key of keys) {
++      assert.equal(typeof api.messages[language][key], 'string', `${language}.${key}`);
++      assert.ok(api.messages[language][key].length > 0, `${language}.${key}`);
++    }
++  }
++});
+diff --git a/tests/manifest.test.js b/tests/manifest.test.js
+index abb63a6..b7a9cf7 100644
+--- a/tests/manifest.test.js
++++ b/tests/manifest.test.js
+@@ -49,6 +49,7 @@ test('browser manifest templates use the package version and intended shortcut',
+   for (const target of targets) {
+     const manifest = getManifest(target);
+     assert.equal(manifest.version, packageJson.version);
++    assert.ok(manifest.permissions.includes('contextMenus'));
+     assert.equal(manifest.commands['convert-selection'].suggested_key.default, 'Ctrl+Shift+Y');
+     assert.equal(manifest.default_locale, 'en');
+   }
+@@ -74,7 +75,7 @@ test('default locale and localized manifest messages are valid', () => {
+     const messages = JSON.parse(
+       fs.readFileSync(path.join(root, '_locales', language, 'messages.json'), 'utf8')
+     );
+-    for (const key of ['extensionName', 'extensionDescription', 'convertSelectionCommand']) {
++    for (const key of ['extensionName', 'extensionDescription', 'convertSelectionCommand', 'contextMenuTitle']) {
+       assert.equal(typeof messages[key]?.message, 'string', `Missing ${language}.${key}`);
+     }
+   }
+@@ -91,6 +92,7 @@ test('build script creates both browser distributions with matching manifests',
+     const outputDir = path.join(root, 'dist', target);
+     const manifest = JSON.parse(fs.readFileSync(path.join(outputDir, 'manifest.json'), 'utf8'));
+     assert.equal(manifest.version, packageJson.version);
++    assert.ok(manifest.permissions.includes('contextMenus'));
+     assert.equal(fs.existsSync(path.join(outputDir, 'about.html')), true);
+     assert.equal(fs.existsSync(path.join(outputDir, 'keyboard.js')), true);
+   }
