@@ -73,3 +73,24 @@ test('the shortcut direction follows the dominant input script', () => {
   assert.equal(keyboard.guessDirection('sghl o,fd'), 'fa');
   assert.equal(keyboard.guessDirection('سلام خوبی'), 'en');
 });
+
+test('supports the Windows legacy Persian keyboard layout', () => {
+  assert.equal(keyboard.convert('m', 'fa', 'legacy'), 'ئ');
+  assert.equal(keyboard.convert('\\', 'fa', 'legacy'), 'پ');
+});
+
+test('supports the Persian Standard (ISIRI 9147) keyboard layout', () => {
+  assert.equal(keyboard.convert('m', 'fa', 'standard'), 'پ');
+  assert.equal(keyboard.convert('\\', 'fa', 'standard'), '\\');
+});
+
+test('auto layout selection is deterministic when both candidates have equal scores', () => {
+  assert.equal(keyboard.choosePersianLayout('m'), 'legacy');
+  assert.equal(keyboard.convert('m', 'fa', 'auto'), 'ئ');
+});
+
+test('normalizes unknown keyboard layout preferences to legacy', () => {
+  assert.equal(keyboard.normalizeLayout('unknown'), 'legacy');
+  assert.equal(keyboard.normalizeLayout('standard'), 'standard');
+  assert.equal(keyboard.normalizeLayout('auto'), 'auto');
+});
