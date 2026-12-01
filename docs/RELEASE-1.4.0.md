@@ -36,13 +36,6 @@
 
 If KeyFix AI has not yet been published in the Chrome Web Store, use the first-publication flow instead of the existing-item update flow.
 
-## Packaging with PowerShell
+## Packaging
 
-Run from the repository root after `npm run build:all`:
-
-```powershell
-Compress-Archive -Path .\dist\firefox\* -DestinationPath .\dist\KeyFix-AI-Firefox-v1.4.0.zip -Force
-Compress-Archive -Path .\dist\chromium\* -DestinationPath .\dist\KeyFix-AI-Chromium-v1.4.0.zip -Force
-```
-
-The `manifest.json` file must be at the root of each ZIP, not nested inside another folder.
+For the verified packaging procedure, use [RELEASING.md](RELEASING.md). Run `.\scripts\package.ps1` after `npm run build:all`.
