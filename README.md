@@ -18,6 +18,16 @@ A lightweight cross-browser extension that detects text typed with the wrong key
 - Provides a Persian and English interface, a shortcut manager, and remembers your preferences.
 - Keeps text on-device; no analytics, remote API, or account is used.
 
+## Screenshots
+
+| Persian interface | English interface |
+| --- | --- |
+| ![KeyFix AI popup in Persian](docs/screenshots/popup-fa.png) | ![KeyFix AI popup in English](docs/screenshots/popup-en.png) |
+
+| Persian typing suggestion | English typing suggestion |
+| --- | --- |
+| ![Persian correction suggestion in a text field](docs/screenshots/suggestion-fa.png) | ![English correction suggestion in a text field](docs/screenshots/suggestion-en.png) |
+
 ## Supported browsers
 
 - Firefox (Manifest V3)
